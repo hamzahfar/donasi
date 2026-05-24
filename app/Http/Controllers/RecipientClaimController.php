@@ -44,15 +44,14 @@ class RecipientClaimController extends Controller
         $claim->status = 'pending';
         $claim->save();
 
-        // Notifikasi ke donatur (simulasi)
-        Notification::create([
-            'user_id' => $item->user_id,
-            'title' => 'Pengajuan Klaim Baru!',
-            'message' => Auth::user()->name . ' baru saja mengajukan klaim untuk barang "' . $item->title . '".',
-            'type' => 'new_claim',
-            'related_id' => $claim->id,
-            'related_type' => Claim::class,
-        ]);
+        // Notifikasi ke donatur
+        \App\Services\NotificationService::send(
+            $item->user_id,
+            \App\Services\NotificationService::CLAIM_RECEIVED,
+            'Pengajuan Klaim Baru!',
+            Auth::user()->name . ' baru saja mengajukan klaim untuk barang "' . $item->title . '".',
+            ['action_url' => route('dashboard')]
+        );
 
         return back()->with('success', 'Pengajuan klaim berhasil dikirim! Menunggu persetujuan donatur.');
     }

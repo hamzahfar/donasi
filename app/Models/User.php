@@ -60,4 +60,37 @@ class User extends Authenticatable
     {
         return $this->hasMany(Notification::class);
     }
+
+    public function unreadChatCount()
+    {
+        return Message::where('sender_id', '!=', $this->id)
+            ->whereNull('read_at')
+            ->whereHas('claim', function ($query) {
+                $query->where('user_id', $this->id)
+                      ->orWhereHas('item', function ($q) {
+                          $q->where('user_id', $this->id);
+                      });
+            })
+            ->count();
+    }
+
+    public function wishlistedItems()
+    {
+        return $this->belongsToMany(Item::class, 'wishlists')->withTimestamps();
+    }
+
+    public function wishlistRequests()
+    {
+        return $this->hasMany(WishlistRequest::class);
+    }
+
+    public function madeReports()
+    {
+        return $this->hasMany(Report::class, 'user_id');
+    }
+
+    public function reports()
+    {
+        return $this->morphMany(Report::class, 'reportable');
+    }
 }

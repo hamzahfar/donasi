@@ -52,6 +52,16 @@ class Item extends Model
         return $this->hasMany(Claim::class);
     }
 
+    public function wishlistedByUsers()
+    {
+        return $this->belongsToMany(User::class, 'wishlists')->withTimestamps();
+    }
+
+    public function reports()
+    {
+        return $this->morphMany(Report::class, 'reportable');
+    }
+
     public function scopeActive($query)
     {
         return $query->where('status', 'active');

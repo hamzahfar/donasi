@@ -246,15 +246,28 @@
                                     @if($item->status === 'claimed')
                                         @php
                                             $approvedClaim = $item->claims()->where('status', 'approved')->first();
+                                            $unreadCount = $approvedClaim ? $approvedClaim->unreadMessagesCount(Auth::id()) : 0;
                                         @endphp
                                         @if($approvedClaim)
-                                            <form action="{{ route('claims.complete', $approvedClaim->id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah serah terima barang sudah benar-benar selesai?');">
-                                                @csrf
-                                                @method('PATCH')
-                                                <button type="submit" class="text-green-600 hover:text-green-900 font-bold ml-2 underline" title="Selesaikan">
-                                                    Selesai
-                                                </button>
-                                            </form>
+                                            <div class="flex items-center gap-2">
+                                                <a href="{{ route('chat.show', $approvedClaim->id) }}" class="inline-flex items-center text-teal-600 hover:text-teal-900 bg-teal-50 hover:bg-teal-100 px-3 py-1 rounded-full transition relative">
+                                                    <svg class="w-4 h-4 mr-1" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                                                    Chat
+                                                    @if($unreadCount > 0)
+                                                        <span class="absolute -top-1 -right-1 flex h-4 w-4">
+                                                            <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                                            <span class="relative inline-flex rounded-full h-4 w-4 bg-red-500 text-[9px] font-bold text-white items-center justify-center">{{ $unreadCount }}</span>
+                                                        </span>
+                                                    @endif
+                                                </a>
+                                                <form action="{{ route('claims.complete', $approvedClaim->id) }}" method="POST" class="inline" onsubmit="return confirm('Apakah serah terima barang sudah benar-benar selesai?');">
+                                                    @csrf
+                                                    @method('PATCH')
+                                                    <button type="submit" class="text-green-600 hover:text-green-900 font-bold underline" title="Selesaikan">
+                                                        Selesai
+                                                    </button>
+                                                </form>
+                                            </div>
                                         @endif
                                     @endif
                                 </td>

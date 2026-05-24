@@ -33,15 +33,26 @@ class ClaimController extends Controller
         $claim->item->status = 'claimed';
         $claim->item->save();
 
-        // Kirim notifikasi ke pemohon (simulasi ke database)
-        Notification::create([
-            'user_id' => $claim->user_id,
-            'title' => 'Klaim Disetujui!',
-            'message' => 'Klaim Anda untuk barang "' . $claim->item->title . '" telah disetujui. Silakan cek detail untuk proses serah terima.',
-            'type' => 'claim_approved',
-            'related_id' => $claim->id,
-            'related_type' => Claim::class,
-        ]);
+        // Kirim notifikasi ke pemohon
+        \App\Services\NotificationService::send(
+            $claim->user_id,
+            \App\Services\NotificationService::CLAIM_APPROVED,
+            'Klaim Disetujui!',
+            'Klaim Anda untuk barang "' . $claim->item->title . '" telah disetujui. Silakan cek detail untuk proses serah terima.',
+            ['action_url' => route('recipient.dashboard')]
+        );
+
+        // Beritahu user lain yang mewishlist barang ini bahwa barang sudah diklaim
+        $wishlistedUsers = $claim->item->wishlistedByUsers()->where('user_id', '!=', $claim->user_id)->get();
+        foreach ($wishlistedUsers as $wUser) {
+            \App\Services\NotificationService::send(
+                $wUser->id,
+                \App\Services\NotificationService::WISHLIST_ITEM_CLAIMED,
+                'Barang di Wishlist Anda Telah Diklaim',
+                'Barang "' . $claim->item->title . '" yang ada di wishlist Anda telah diklaim oleh orang lain.',
+                ['action_url' => route('items.show', $claim->item->slug)]
+            );
+        }
 
         return back()->with('success', 'Klaim berhasil disetujui.');
     }
@@ -62,14 +73,13 @@ class ClaimController extends Controller
         $claim->notes = $validated['notes'] ?? 'Klaim ditolak oleh donatur.';
         $claim->save();
 
-        Notification::create([
-            'user_id' => $claim->user_id,
-            'title' => 'Klaim Ditolak',
-            'message' => 'Mohon maaf, klaim Anda untuk barang "' . $claim->item->title . '" ditolak. Alasan: ' . $claim->notes,
-            'type' => 'claim_rejected',
-            'related_id' => $claim->id,
-            'related_type' => Claim::class,
-        ]);
+        \App\Services\NotificationService::send(
+            $claim->user_id,
+            \App\Services\NotificationService::CLAIM_REJECTED,
+            'Klaim Ditolak',
+            'Mohon maaf, klaim Anda untuk barang "' . $claim->item->title . '" ditolak. Alasan: ' . $claim->notes,
+            ['action_url' => route('recipient.dashboard')]
+        );
 
         return back()->with('success', 'Klaim berhasil ditolak.');
     }
@@ -92,14 +102,13 @@ class ClaimController extends Controller
         $claim->item->status = 'completed';
         $claim->item->save();
 
-        Notification::create([
-            'user_id' => $claim->user_id,
-            'title' => 'Donasi Selesai',
-            'message' => 'Proses serah terima untuk barang "' . $claim->item->title . '" telah selesai. Jangan lupa tinggalkan ulasan untuk donatur!',
-            'type' => 'donation_completed',
-            'related_id' => $claim->id,
-            'related_type' => Claim::class,
-        ]);
+        \App\Services\NotificationService::send(
+            $claim->user_id,
+            \App\Services\NotificationService::CLAIM_COMPLETED,
+            'Donasi Selesai',
+            'Proses serah terima untuk barang "' . $claim->item->title . '" telah selesai. Jangan lupa tinggalkan ulasan untuk donatur!',
+            ['action_url' => route('recipient.dashboard')]
+        );
 
         return back()->with('success', 'Donasi berhasil diselesaikan!');
     }

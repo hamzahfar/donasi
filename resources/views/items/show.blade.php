@@ -56,10 +56,50 @@
                             <h1 class="text-3xl font-extrabold text-gray-900 leading-tight">{{ $item->title }}</h1>
                         </div>
                         <div class="text-right flex-shrink-0">
-                            <p class="text-sm text-gray-500 flex items-center justify-end gap-1">
-                                <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
-                                {{ number_format($item->views) }} dilihat
-                            </p>
+                            <div class="flex items-center justify-end gap-3 mb-2">
+                                <p class="text-sm text-gray-500 flex items-center gap-1">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 12a3 3 0 11-6 0 3 3 0 016 0z"></path><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M2.458 12C3.732 7.943 7.523 5 12 5c4.478 0 8.268 2.943 9.542 7-1.274 4.057-5.064 7-9.542 7-4.477 0-8.268-2.943-9.542-7z"></path></svg>
+                                    {{ number_format($item->views) }}
+                                </p>
+                                
+                                <div x-data="{ 
+                                    wishlisted: {{ Auth::check() && Auth::user()->wishlistedItems->contains($item->id) ? 'true' : 'false' }},
+                                    count: {{ $item->wishlistedByUsers()->count() }},
+                                    loading: false,
+                                    toggle() {
+                                        @if(Auth::check())
+                                            if ({{ Auth::id() }} === {{ $item->user_id }}) return alert('Anda tidak bisa mewishlist barang sendiri.');
+                                            this.loading = true;
+                                            fetch('{{ route('wishlist.toggle', $item->id) }}', {
+                                                method: 'POST',
+                                                headers: {
+                                                    'Content-Type': 'application/json',
+                                                    'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                                }
+                                            })
+                                            .then(res => res.json())
+                                            .then(data => {
+                                                this.loading = false;
+                                                if(data.success) {
+                                                    this.wishlisted = data.wishlisted;
+                                                    this.count = data.count;
+                                                } else if(data.error) {
+                                                    alert(data.error);
+                                                }
+                                            }).catch(() => this.loading = false);
+                                        @else
+                                            window.location.href = '{{ route('login') }}';
+                                        @endif
+                                    }
+                                }">
+                                    <button @click="toggle" class="flex items-center gap-1.5 px-3 py-1 bg-gray-50 border border-gray-200 rounded-full hover:bg-gray-100 transition shadow-sm" :class="{'opacity-50 cursor-not-allowed': loading}" :disabled="loading">
+                                        <svg class="w-4 h-4 transition-colors duration-300" :class="wishlisted ? 'fill-red-500 text-red-500' : 'fill-none text-gray-500'" stroke="currentColor" viewBox="0 0 24 24">
+                                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                                        </svg>
+                                        <span class="text-xs font-bold text-gray-700" x-text="count"></span>
+                                    </button>
+                                </div>
+                            </div>
                             <p class="text-xs text-gray-400 mt-1">{{ $item->created_at->diffForHumans() }}</p>
                         </div>
                     </div>
@@ -141,6 +181,18 @@
                             </div>
                         @endif
                     </div>
+
+                    <!-- Laporkan Barang -->
+                    @auth
+                        @if(Auth::id() !== $item->user_id)
+                            <div class="mt-6 text-center">
+                                <a href="{{ route('report.create', ['type' => 'item', 'id' => $item->id]) }}" class="inline-flex items-center gap-1.5 text-xs font-medium text-red-500 hover:text-red-700 transition">
+                                    <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path></svg>
+                                    Laporkan barang ini
+                                </a>
+                            </div>
+                        @endif
+                    @endauth
                 </div>
             </div>
         </div>

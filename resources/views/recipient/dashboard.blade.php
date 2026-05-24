@@ -107,12 +107,25 @@
                                     <div class="bg-teal-50 border border-teal-100 p-4 rounded-lg">
                                         <p class="text-sm font-bold text-teal-800 mb-2">🎉 Selamat! Klaim Anda disetujui.</p>
                                         <p class="text-sm text-teal-700 mb-3">Silakan hubungi donatur untuk mengatur proses serah terima barang.</p>
-                                        <div class="flex items-center gap-3 bg-white p-2 rounded border border-teal-100">
-                                            <img class="h-8 w-8 rounded-full object-cover" src="{{ $claim->item->user->avatar ? Storage::url($claim->item->user->avatar) : 'https://ui-avatars.com/api/?name='.urlencode($claim->item->user->name).'&color=0D9488&background=CCFBF1' }}" alt="{{ $claim->item->user->name }}">
-                                            <div>
-                                                <p class="text-sm font-bold text-gray-900">{{ $claim->item->user->name }}</p>
-                                                <p class="text-xs font-medium text-gray-500">{{ $claim->item->user->phone ?? 'Nomor HP tidak tersedia' }}</p>
+                                        <div class="flex items-center justify-between flex-wrap gap-4 bg-white p-3 rounded border border-teal-100">
+                                            <div class="flex items-center gap-3">
+                                                <img class="h-10 w-10 rounded-full object-cover" src="{{ $claim->item->user->avatar ? Storage::url($claim->item->user->avatar) : 'https://ui-avatars.com/api/?name='.urlencode($claim->item->user->name).'&color=0D9488&background=CCFBF1' }}" alt="{{ $claim->item->user->name }}">
+                                                <div>
+                                                    <p class="text-sm font-bold text-gray-900">{{ $claim->item->user->name }}</p>
+                                                    <p class="text-xs font-medium text-gray-500">{{ $claim->item->user->phone ?? 'Nomor HP tidak tersedia' }}</p>
+                                                </div>
                                             </div>
+                                            @php $unreadCount = $claim->unreadMessagesCount(Auth::id()); @endphp
+                                            <a href="{{ route('chat.show', $claim->id) }}" class="inline-flex items-center justify-center px-4 py-2 bg-teal-600 hover:bg-teal-700 text-white text-sm font-bold rounded-lg shadow-sm transition relative">
+                                                <svg class="w-4 h-4 mr-2" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 10h.01M12 10h.01M16 10h.01M9 16H5a2 2 0 01-2-2V6a2 2 0 012-2h14a2 2 0 012 2v8a2 2 0 01-2 2h-5l-5 5v-5z"></path></svg>
+                                                Buka Chat
+                                                @if($unreadCount > 0)
+                                                    <span class="absolute -top-2 -right-2 flex h-5 w-5">
+                                                        <span class="animate-ping absolute inline-flex h-full w-full rounded-full bg-red-400 opacity-75"></span>
+                                                        <span class="relative inline-flex rounded-full h-5 w-5 bg-red-500 text-[10px] font-bold text-white items-center justify-center">{{ $unreadCount }}</span>
+                                                    </span>
+                                                @endif
+                                            </a>
                                         </div>
                                     </div>
                                 @elseif($claim->status === 'rejected')

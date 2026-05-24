@@ -44,4 +44,17 @@ class Claim extends Model
     {
         return $query->where('status', 'pending');
     }
+
+    public function messages()
+    {
+        return $this->hasMany(Message::class);
+    }
+
+    public function unreadMessagesCount($userId)
+    {
+        return $this->messages()
+            ->where('sender_id', '!=', $userId)
+            ->whereNull('read_at')
+            ->count();
+    }
 }

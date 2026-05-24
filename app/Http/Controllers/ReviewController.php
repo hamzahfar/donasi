@@ -55,14 +55,13 @@ class ReviewController extends Controller
         // Update rating donatur (opsional: bisa dihitung dinamis atau disimpan di tabel users)
         // Kita simpan rata-rata ke model User jika ada field rating (atau cukup query dinamis di profil).
 
-        Notification::create([
-            'user_id' => $claim->item->user_id,
-            'title' => 'Ulasan Baru Diterima!',
-            'message' => Auth::user()->name . ' memberikan Anda ulasan bintang ' . $review->rating . ' atas barang "' . $claim->item->title . '".',
-            'type' => 'new_review',
-            'related_id' => $review->id,
-            'related_type' => Review::class,
-        ]);
+        \App\Services\NotificationService::send(
+            $claim->item->user_id,
+            \App\Services\NotificationService::REVIEW_RECEIVED,
+            'Ulasan Baru Diterima!',
+            Auth::user()->name . ' memberikan Anda ulasan bintang ' . $review->rating . ' atas barang "' . $claim->item->title . '".',
+            ['action_url' => route('dashboard')]
+        );
 
         return redirect()->route('recipient.dashboard')->with('success', 'Terima kasih! Ulasan Anda berhasil dikirim.');
     }

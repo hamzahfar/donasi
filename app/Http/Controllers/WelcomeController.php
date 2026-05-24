@@ -29,6 +29,9 @@ class WelcomeController extends Controller
         // Event Aktif (1 event)
         $activeEvent = Event::where('status', 'active')->latest()->first();
 
-        return view('welcome', compact('totalItems', 'totalDonors', 'totalReceivers', 'categories', 'recentItems', 'activeEvent'));
+        // Permintaan Publik Terbaru (3 item aktif)
+        $wishlistRequests = \App\Models\WishlistRequest::with(['user', 'category'])->active()->latest()->take(3)->get();
+
+        return view('welcome', compact('totalItems', 'totalDonors', 'totalReceivers', 'categories', 'recentItems', 'activeEvent', 'wishlistRequests'));
     }
 }

@@ -9,3 +9,4 @@ Artisan::command('inspire', function () {
 })->purpose('Display an inspiring quote');
 
 Schedule::command('events:update-status')->daily();
+Schedule::command('wishlist:expire')->daily();

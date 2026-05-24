@@ -24,6 +24,9 @@
                     <x-nav-link :href="route('events.index')" :active="request()->routeIs('events.*')">
                         Event
                     </x-nav-link>
+                    <x-nav-link :href="route('wishlist-requests.index')" :active="request()->routeIs('wishlist-requests.*')">
+                        Barang Dibutuhkan
+                    </x-nav-link>
                     <x-nav-link href="#how-it-works">
                         Cara Kerja
                     </x-nav-link>
@@ -33,20 +36,11 @@
             <!-- Right Side (Auth / Guest) -->
             <div class="hidden sm:flex sm:items-center sm:ms-6">
                 @auth
+                    <!-- Chat Icon -->
+                    <x-chat-dropdown />
+
                     <!-- Notifications -->
-                    <button class="relative p-2 text-gray-400 hover:text-gray-500 focus:outline-none transition ease-in-out duration-150 mr-3">
-                        <svg class="h-6 w-6" stroke="currentColor" fill="none" viewBox="0 0 24 24">
-                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
-                        </svg>
-                        @php
-                            $unreadNotifs = Auth::user()->notifications()->whereNull('read_at')->count();
-                        @endphp
-                        @if($unreadNotifs > 0)
-                            <span class="absolute top-1 right-1 block h-4 w-4 rounded-full bg-red-500 text-white text-[10px] font-bold text-center leading-4">
-                                {{ $unreadNotifs > 9 ? '9+' : $unreadNotifs }}
-                            </span>
-                        @endif
-                    </button>
+                    <x-notification-dropdown />
 
                     <!-- Settings Dropdown -->
                     <x-dropdown align="right" width="48">
@@ -75,6 +69,16 @@
                             <x-dropdown-link :href="route('recipient.dashboard')">
                                 Riwayat Klaim
                             </x-dropdown-link>
+                            <x-dropdown-link :href="route('wishlist.index')">
+                                Wishlist Saya
+                            </x-dropdown-link>
+
+                            @if(Auth::user()->role === 'admin')
+                                <div class="border-t border-gray-100 my-1"></div>
+                                <x-dropdown-link :href="route('admin.dashboard')" class="text-purple-700 font-semibold">
+                                    ⚙️ Panel Admin
+                                </x-dropdown-link>
+                            @endif
 
                             <!-- Authentication -->
                             <form method="POST" action="{{ route('logout') }}">

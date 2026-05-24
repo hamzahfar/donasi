@@ -214,6 +214,52 @@
         </div>
     </div>
 
+    <!-- Barang Dibutuhkan (Wishlist Requests) -->
+    <div class="py-16 bg-white border-t border-gray-100">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between items-end mb-8">
+                <div>
+                    <h2 class="text-2xl font-extrabold text-gray-900">Barang yang Dibutuhkan</h2>
+                    <p class="text-gray-500 mt-2">Bantu penuhi permintaan barang dari mereka yang membutuhkan.</p>
+                </div>
+                <a href="{{ route('wishlist-requests.index') }}" class="text-teal-600 hover:text-teal-700 font-medium text-sm hidden sm:block">Lihat Semua Permintaan &rarr;</a>
+            </div>
+            
+            <div class="grid grid-cols-1 md:grid-cols-3 gap-6">
+                @forelse($wishlistRequests ?? [] as $request)
+                    <div class="bg-gray-50 rounded-xl border border-gray-200 overflow-hidden hover:shadow-md transition flex flex-col p-5">
+                        <div class="flex justify-between items-start mb-3">
+                            <span class="inline-block px-2.5 py-1 bg-white border border-gray-200 text-gray-600 text-[10px] font-bold rounded uppercase">{{ $request->category->name }}</span>
+                            @if($request->expires_at)
+                                @php $daysLeft = now()->startOfDay()->diffInDays($request->expires_at, false); @endphp
+                                <span class="text-[10px] font-bold text-gray-500 flex items-center gap-1">
+                                    <svg class="w-3 h-3" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
+                                    Sisa {{ $daysLeft }} Hari
+                                </span>
+                            @endif
+                        </div>
+                        <h3 class="text-lg font-bold text-gray-900 mb-2 line-clamp-2"><a href="{{ route('wishlist-requests.show', $request) }}" class="hover:text-teal-600">{{ $request->title }}</a></h3>
+                        <p class="text-sm text-gray-600 mb-4 line-clamp-2 flex-1">{{ $request->description }}</p>
+                        <div class="mt-auto pt-4 border-t border-gray-200 flex items-center justify-between">
+                            <div class="flex items-center gap-2">
+                                <img src="{{ $request->user->avatar ? Storage::url($request->user->avatar) : 'https://ui-avatars.com/api/?name='.urlencode($request->user->name).'&color=0D9488&background=CCFBF1' }}" class="w-6 h-6 rounded-full object-cover">
+                                <span class="text-xs font-bold text-gray-700">{{ explode(' ', $request->user->name)[0] }}</span>
+                            </div>
+                            <a href="{{ route('wishlist-requests.show', $request) }}" class="text-xs font-bold text-teal-600 hover:text-teal-800 bg-teal-100 hover:bg-teal-200 px-3 py-1.5 rounded transition">Respons</a>
+                        </div>
+                    </div>
+                @empty
+                    <div class="col-span-full bg-gray-50 rounded-lg p-8 text-center border border-gray-200">
+                        <p class="text-sm text-gray-500">Saat ini tidak ada permintaan barang yang sedang aktif.</p>
+                    </div>
+                @endforelse
+            </div>
+            <div class="mt-6 text-center sm:hidden">
+                <a href="{{ route('wishlist-requests.index') }}" class="text-teal-600 hover:text-teal-700 font-medium text-sm">Lihat Semua Permintaan &rarr;</a>
+            </div>
+        </div>
+    </div>
+
     <!-- CTA Bawah -->
     <div class="bg-teal-700">
         <div class="max-w-7xl mx-auto py-12 px-4 sm:px-6 lg:py-16 lg:px-8 lg:flex lg:items-center lg:justify-between">

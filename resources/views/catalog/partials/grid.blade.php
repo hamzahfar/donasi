@@ -18,6 +18,45 @@
                     <div class="absolute top-2 right-2 bg-amber-100 text-amber-800 text-xs px-2 py-1 rounded font-semibold shadow-sm border border-amber-200">
                         {{ ucfirst(str_replace('_', ' ', $item->condition)) }}
                     </div>
+                    
+                    <!-- Wishlist Button -->
+                    <div class="absolute bottom-2 right-2" x-data="{ 
+                        wishlisted: {{ Auth::check() && Auth::user()->wishlistedItems->contains($item->id) ? 'true' : 'false' }},
+                        count: {{ $item->wishlistedByUsers()->count() }},
+                        loading: false,
+                        toggle() {
+                            @if(Auth::check())
+                                if ({{ Auth::id() }} === {{ $item->user_id }}) return alert('Anda tidak bisa mewishlist barang sendiri.');
+                                this.loading = true;
+                                fetch('{{ route('wishlist.toggle', $item->id) }}', {
+                                    method: 'POST',
+                                    headers: {
+                                        'Content-Type': 'application/json',
+                                        'X-CSRF-TOKEN': '{{ csrf_token() }}'
+                                    }
+                                })
+                                .then(res => res.json())
+                                .then(data => {
+                                    this.loading = false;
+                                    if(data.success) {
+                                        this.wishlisted = data.wishlisted;
+                                        this.count = data.count;
+                                    } else if(data.error) {
+                                        alert(data.error);
+                                    }
+                                }).catch(() => this.loading = false);
+                            @else
+                                window.location.href = '{{ route('login') }}';
+                            @endif
+                        }
+                    }">
+                        <button @click.prevent="toggle()" class="flex items-center gap-1.5 px-2 py-1.5 bg-white/90 backdrop-blur rounded-full shadow-sm hover:scale-105 transition">
+                            <svg class="w-4 h-4 transition-colors duration-300" :class="wishlisted ? 'fill-red-500 text-red-500' : 'fill-none text-gray-500'" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z"></path>
+                            </svg>
+                            <span class="text-[10px] font-bold text-gray-700" x-text="count > 0 ? count : ''"></span>
+                        </button>
+                    </div>
                 </div>
                 
                 <div class="p-4 flex-1 flex flex-col">
